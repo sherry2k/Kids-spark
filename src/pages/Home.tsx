@@ -1,7 +1,9 @@
 import SparkMascot from '../components/SparkMascot';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-
+import { SiteHeader, SiteFooter, PlayButton } from '../components/siteShared';
+import WinterAnnouncement from '../components/WinterAnnouncement';
+import usePageMeta from '../lib/usePageMeta';
 
 type Category = 'all' | 'reading' | 'math' | 'brain' | 'explore' | 'creative';
 
@@ -32,28 +34,13 @@ const screens: { src: string; title: string; desc: string; category: Exclude<Cat
   { src: '/screens/creative-studio.webp', title: 'Creative Studio', desc: 'Draw, fill, add stickers and shapes.', category: 'creative', alt: 'KidSpark Creative Studio drawing canvas with stickers and colours' },
 ];
 
-/** Winter announcement shows from 15 Nov to 15 Feb (same window as the app's winter theme). */
-const isWinterSeason = (d = new Date()) => {
-  const m = d.getMonth(); // 0 = Jan
-  const day = d.getDate();
-  return m === 10 ? day >= 15 : m === 11 || m === 0 || (m === 1 && day <= 15);
-};
-
-const winterFeatures: { icon: string; text: string }[] = [
-  { icon: '☃️', text: 'A snowy winter look on every screen' },
-  { icon: '🧣', text: 'Spark in his cosy beanie and scarf' },
-  { icon: '🎨', text: '6 new winter colouring pictures' },
-  { icon: '📚', text: 'A new Winter topic in Learn' },
-];
-
-const newGames: { icon: string; text: string; where: string }[] = [
-  { icon: '🕐', text: 'What time is it?', where: 'Math' },
-  { icon: '📏', text: 'Number Order', where: 'Math' },
-  { icon: '🎵', text: 'Rhyme Time', where: 'Sounds' },
-  { icon: '❓', text: 'Winter quiz questions', where: 'Quiz' },
-];
-
 export default function Home() {
+  usePageMeta(
+    'KidSpark – Learn, Create, Imagine | Educational Games for Kids',
+    'Free learning games for kids aged 6–8: phonics, math, puzzles and colouring. No ads, no data collection. Get KidSpark on Google Play.',
+    '/'
+  );
+
   const [activeCategory, setActiveCategory] = useState<Category>('all');
   const visibleScreens = activeCategory === 'all'
     ? screens
@@ -96,66 +83,17 @@ export default function Home() {
         >💫</motion.div>
       </div>
 
-      {/* Header */}
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 80, damping: 20 }}
-        className="bg-white/80 backdrop-blur-sm shadow-sm sticky top-0 z-20"
-      >
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <motion.a
-            href="/"
-            aria-label="KidSpark home"
-            className="flex items-center gap-2"
-            whileHover={{ scale: 1.05 }}
-          >
-            <motion.div
-              whileHover={{ rotate: 20 }}
-              className="w-12 h-12 bg-gradient-to-br from-yellow-400 via-orange-400 to-pink-500 rounded-xl flex items-center justify-center shadow-lg overflow-hidden"
-            >
-              <img src="/icon.png" alt="KidSpark" className="w-10 h-10 rounded-lg" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-            </motion.div>
-            <span className="text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent">
-              KidSpark
-            </span>
-          </motion.a>
-          <nav className="flex items-center gap-4">
-            <a
-              href="/privacy-policy"
-              className="text-gray-600 hover:text-purple-600 font-medium transition-colors hidden sm:block"
-            >
-              Privacy Policy
-            </a>
-            {/* Google Play button (the Web Version button in the hero covers the web app) */}
-            <motion.a
-              href="https://play.google.com/store/apps/details?id=com.kid_spark.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Get KidSpark on Google Play"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 sm:px-5 py-2.5 rounded-full font-bold shadow-lg hover:shadow-xl transition-all whitespace-nowrap"
-            >
-              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
-              </svg>
-              <span>
-                <span className="hidden sm:inline">Get it on </span>Google Play
-              </span>
-            </motion.a>
-          </nav>
-        </div>
-      </motion.header>
+      {/* Header: logo, page links and the Google Play badge (shared with the other pages) */}
+      <SiteHeader />
 
       {/* Hero Section */}
       <section className="relative z-10 max-w-6xl mx-auto px-4 py-16 md:py-24">
         <div className="flex flex-col items-center mb-5 md:mb-0 md:absolute md:top-8 md:right-4 lg:top-10 lg:right-0 pointer-events-none">
-  <SparkMascot className="w-28 sm:w-32 md:w-40 lg:w-56" />
-  <span className="-mt-1 bg-white text-purple-600 font-extrabold text-sm md:text-base px-4 py-1.5 rounded-full shadow-md border-2 border-purple-100">
-    Hi, I'm Spark! ⭐
-  </span>
-</div>
+          <SparkMascot className="w-28 sm:w-32 md:w-40 lg:w-56" />
+          <span className="-mt-1 bg-white text-purple-600 font-extrabold text-sm md:text-base px-4 py-1.5 rounded-full shadow-md border-2 border-purple-100">
+            Hi, I'm Spark! ⭐
+          </span>
+        </div>
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -237,22 +175,7 @@ export default function Home() {
             transition={{ delay: 0.5 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            <motion.a
-              href="https://play.google.com/store/apps/details?id=com.kid_spark.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.05, y: -3 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-3 bg-black text-white px-6 py-4 rounded-2xl shadow-xl hover:shadow-2xl transition-all"
-            >
-              <svg className="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
-              </svg>
-              <div className="text-left">
-                <div className="text-xs text-gray-300">GET IT ON</div>
-                <div className="text-lg font-bold">Google Play</div>
-              </div>
-            </motion.a>
+            <PlayButton />
 
             <motion.a
               href="https://kidspark-bay.vercel.app"
@@ -272,96 +195,8 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* What's new: winter theme announcement (hidden outside winter) */}
-      {isWinterSeason() && (
-        <section className="relative z-10 max-w-6xl mx-auto px-4 pb-4 md:pb-8" aria-labelledby="winter-title">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-500 text-white p-6 md:p-10 shadow-2xl"
-          >
-            {/* falling snow */}
-            {['top-4 left-6 text-3xl', 'top-10 left-1/3 text-2xl', 'bottom-6 left-10 text-2xl', 'top-6 right-1/3 text-3xl', 'bottom-10 right-1/2 text-xl'].map((pos, i) => (
-              <motion.span
-                key={i}
-                aria-hidden="true"
-                className={`absolute ${pos} opacity-70 pointer-events-none`}
-                animate={{ y: [0, 12, 0], rotate: [0, 20, 0] }}
-                transition={{ duration: 3 + i * 0.5, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                ❄️
-              </motion.span>
-            ))}
-
-            <div className="relative grid md:grid-cols-[1fr_auto] items-center gap-6 md:gap-10">
-              <div className="text-center md:text-left">
-                <span className="inline-block bg-white text-blue-600 text-xs md:text-sm font-extrabold px-3 py-1 rounded-full shadow-md mb-3">
-                  ✨ NEW · Winter update &amp; new games
-                </span>
-                <h2 id="winter-title" className="text-3xl md:text-5xl font-extrabold mb-3">
-                  Winter is here at KidSpark! ❄️
-                </h2>
-                <p className="text-lg md:text-xl text-white/90 mb-5 max-w-xl mx-auto md:mx-0">
-                  KidSpark now has a cosy winter look and new games to play. Update the app on Google Play to see them.
-                </p>
-
-                <ul className="grid sm:grid-cols-2 gap-2 mb-6 max-w-xl mx-auto md:mx-0 text-left">
-                  {winterFeatures.map((f) => (
-                    <li key={f.text} className="flex items-center gap-2 bg-white/15 rounded-2xl px-3 py-2 font-semibold">
-                      <span className="text-2xl" aria-hidden="true">{f.icon}</span>
-                      <span>{f.text}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mb-6 max-w-xl mx-auto md:mx-0">
-                  <p className="font-extrabold text-lg mb-2">Also new: more games to play 🎮</p>
-                  <div className="flex flex-wrap justify-center md:justify-start gap-2">
-                    {newGames.map((g) => (
-                      <span
-                        key={g.text}
-                        className="inline-flex items-center gap-1.5 bg-white text-blue-700 rounded-full px-3 py-1.5 font-bold text-sm shadow-md"
-                      >
-                        <span aria-hidden="true">{g.icon}</span>
-                        {g.text}
-                        <span className="text-xs font-semibold text-blue-400">· {g.where}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <motion.a
-                  href="https://play.google.com/store/apps/details?id=com.kid_spark.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 bg-white text-blue-600 px-6 py-3 rounded-full font-bold text-lg shadow-xl hover:shadow-2xl transition-all"
-                >
-                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
-                  </svg>
-                  Get the update
-                </motion.a>
-              </div>
-
-              {/* winter Spark */}
-              <motion.img
-                src="/spark/spark-winter.webp"
-                alt="Spark the star in a pink beanie and striped scarf, waving"
-                width={640}
-                height={611}
-                loading="lazy"
-                decoding="async"
-                className="w-44 sm:w-52 md:w-64 lg:w-72 mx-auto drop-shadow-2xl"
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-              />
-            </div>
-          </motion.div>
-        </section>
-      )}
+      {/* What's new: winter announcement. One switch for the whole site: WINTER_ON in src/lib/winter.ts */}
+      <WinterAnnouncement />
 
       {/* Screenshots Section */}
       <section className="relative z-10 max-w-6xl mx-auto px-4 py-16">
@@ -433,6 +268,12 @@ export default function Home() {
             ))}
           </AnimatePresence>
         </div>
+
+        <p className="text-center mt-8">
+          <a href="/games" className="inline-flex items-center gap-2 bg-white text-purple-600 hover:text-pink-500 font-bold px-6 py-3 rounded-full shadow-lg hover:shadow-xl transition-all">
+            See every game →
+          </a>
+        </p>
       </section>
 
       {/* Features Section */}
@@ -493,21 +334,21 @@ export default function Home() {
           <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
 
           {/* Spark: on phones, in place of the 🎉 */}
-<SparkMascot className="w-28 mx-auto mb-2 md:hidden" />
+          <SparkMascot className="w-28 mx-auto mb-2 md:hidden" />
 
-{/* 🎉 only on larger screens */}
-<motion.div
-  animate={{ rotate: [0, 5, -5, 0] }}
-  transition={{ duration: 4, repeat: Infinity }}
-  className="hidden md:block text-6xl mb-4"
->
-  🎉
-</motion.div>
+          {/* 🎉 only on larger screens */}
+          <motion.div
+            animate={{ rotate: [0, 5, -5, 0] }}
+            transition={{ duration: 4, repeat: Infinity }}
+            className="hidden md:block text-6xl mb-4"
+          >
+            🎉
+          </motion.div>
 
-{/* Spark peeking up from the bottom-right corner on larger screens */}
-<div className="hidden md:block absolute right-6 lg:right-12 -bottom-6 pointer-events-none">
-  <SparkMascot className="w-40 lg:w-52" />
-</div>
+          {/* Spark peeking up from the bottom-right corner on larger screens */}
+          <div className="hidden md:block absolute right-6 lg:right-12 -bottom-6 pointer-events-none">
+            <SparkMascot className="w-40 lg:w-52" />
+          </div>
           <h2 className="text-2xl md:text-4xl font-extrabold mb-4">
             Ready to Start Learning?
           </h2>
@@ -563,86 +404,14 @@ export default function Home() {
               </motion.div>
             ))}
           </div>
+          <p className="mt-8">
+            <a href="/for-parents" className="font-bold text-pink-500 hover:text-pink-600">Read more for parents →</a>
+          </p>
         </motion.div>
       </section>
 
-      {/* Footer */}
-      <footer className="relative z-10 bg-white/80 backdrop-blur-sm border-t border-gray-200">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <a href="/" aria-label="KidSpark home" className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 via-orange-400 to-pink-500 rounded-xl flex items-center justify-center shadow-lg overflow-hidden">
-                <img src="/icon.png" alt="KidSpark" className="w-8 h-8 rounded-lg" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-              </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                KidSpark
-              </span>
-            </a>
-
-            <div className="flex items-center gap-6 text-gray-600">
-              <a href="/privacy-policy" className="hover:text-purple-600 transition-colors font-medium">
-                Privacy Policy
-              </a>
-              <a href="mailto:support@kid-spark.app" className="hover:text-purple-600 transition-colors font-medium">
-                Contact Us
-              </a>
-              <a
-                href="https://kidspark-bay.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-purple-600 transition-colors font-medium"
-              >
-                Open App
-              </a>
-            </div>
-
-            {/* Social links (website only) */}
-            <div className="flex items-center gap-3">
-              <a
-                href="https://www.instagram.com/kidspark_app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="KidSpark on Instagram"
-                className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 via-pink-500 to-purple-600 text-white flex items-center justify-center shadow-md hover:scale-110 transition-transform"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="2" y="2" width="20" height="20" rx="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                </svg>
-              </a>
-              <a
-                href="https://www.facebook.com/profile.php?id=61595546369753"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="KidSpark on Facebook"
-                className="w-10 h-10 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-md hover:scale-110 transition-transform"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" />
-                </svg>
-              </a>
-              <a
-                href="https://www.tiktok.com/@kidspark.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="KidSpark on TikTok"
-                className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-md hover:scale-110 transition-transform"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
-                </svg>
-              </a>
-            </div>
-
-            <p className="text-gray-500 text-sm">
-              <span className="block font-bold text-gray-600">Learn • Create • Imagine</span>
-              <span className="block">KidSpark (Kid Spark) – free learning games for kids</span>
-              © {new Date().getFullYear()} Tectonic. Made with ❤️
-            </p>
-          </div>
-        </div>
-      </footer>
+      {/* Footer (shared with the other pages) */}
+      <SiteFooter />
     </div>
   );
 }
